@@ -61,3 +61,8 @@ tambah("get", "/transactions", "Transaksi", "Riwayat (default hari ini)", { quer
 tambah("get", "/transactions/{id}", "Transaksi", "Detail transaksi");
 tambah("patch", "/transactions/{id}/cancel", "Transaksi", "Batalkan transaksi", { body: { alasan: "Salah input" } });
 
+tambah("get", "/reports/transactions", "Laporan", "Laporan penjualan", { query: ["dari", "sampai", "format"] });
+tambah("get", "/reports/stock", "Laporan", "Laporan stok", { query: ["tanggal", "format"] });
+
+
+
