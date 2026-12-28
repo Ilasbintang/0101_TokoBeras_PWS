@@ -43,4 +43,11 @@ tambah("post", "/rice-types", "Master", "Tambah jenis", { body: { nama: "Setra R
 tambah("get", "/rice-qualities", "Master", "Daftar kualitas");
 tambah("post", "/rice-qualities", "Master", "Tambah kualitas", { body: { nama: "Super" } });
 
+tambah("get", "/rice", "Beras", "Daftar dan cari beras", { query: ["q", "type_id", "quality_id", "sort", "arsip"] });
+tambah("post", "/rice", "Beras", "Tambah beras", { body: CONTOH_BERAS });
+tambah("get", "/rice/{id}", "Beras", "Detail beras");
+tambah("put", "/rice/{id}", "Beras", "Ubah beras", { body: { ...CONTOH_BERAS, stok_awal: undefined, harga_jual: 14500 } });
+tambah("delete", "/rice/{id}", "Beras", "Hapus atau arsipkan");
+tambah("get", "/rice/{id}/photo", "Beras", "Lihat foto");
+tambah("post", "/rice/{id}/photo", "Beras", "Unggah foto JPG/PNG maks 2 MB", { foto: true });
 
