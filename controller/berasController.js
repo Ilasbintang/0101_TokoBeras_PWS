@@ -71,6 +71,28 @@ async function createBeras(req, res) {
 }
 
 // Stok TIDAK diubah di sini, hanya lewat /stock
+async function updateBeras(req, res) {
+  try {
+    const data = validasi(req.body);
+    await db.sequelize.transaction(async (t) => {
+      const b = await kunciBeras(req.params.id, t);
+      const lama = b.harga_jual;
+      if (data.harga_jual !== lama) {
+        if (Math.abs(data.harga_jual - lama) > lama / 2 && req.body.konfirmasi_harga !== true) {
+          throw galat(409, "Harga berubah lebih dari 50%. Kirim konfirmasi_harga: true.");   // SAF-04
+        }
+        await audit(req.user.id, `UBAH_HARGA_JUAL #${b.id}`, lama, data.harga_jual, t);      // SEC-04
+      }
+      if (data.harga_beli !== b.harga_beli) {
+        await audit(req.user.id, `UBAH_HARGA_BELI #${b.id}`, b.harga_beli, data.harga_beli, t);
+      }
+      await b.update(data, { transaction: t });
+    });
+    return ok(res, null, "Beras diperbarui.");
+  } catch (err) {
+    return handleError(res, err);
+  }
+}
 
 
 
