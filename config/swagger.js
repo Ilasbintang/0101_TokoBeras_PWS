@@ -51,3 +51,8 @@ tambah("delete", "/rice/{id}", "Beras", "Hapus atau arsipkan");
 tambah("get", "/rice/{id}/photo", "Beras", "Lihat foto");
 tambah("post", "/rice/{id}/photo", "Beras", "Unggah foto JPG/PNG maks 2 MB", { foto: true });
 
+tambah("post", "/stock/in", "Stok", "Stok masuk", { body: { rice_id: 1, jumlah: 25, harga_beli: 12000, pemasok: "UD Tani" } });
+tambah("post", "/stock/adjustment", "Stok", "Penyesuaian stok", { body: { rice_id: 1, stok_fisik: 70, alasan: "susut" } });
+tambah("get", "/stock/movements", "Stok", "Riwayat mutasi", { query: ["dari", "sampai", "rice_id", "jenis"] });
+tambah("get", "/stock/low", "Stok", "Stok menipis");
+
