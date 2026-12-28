@@ -38,3 +38,9 @@ tambah("get", "/users", "Pengguna", "Daftar pengguna");
 tambah("post", "/users", "Pengguna", "Tambah kasir", { body: { nama: "Budi", pin: "111111" } });
 tambah("put", "/users/{id}", "Pengguna", "Aktif/nonaktif atau reset PIN kasir", { body: { is_active: false } });
 
+tambah("get", "/rice-types", "Master", "Daftar jenis beras");
+tambah("post", "/rice-types", "Master", "Tambah jenis", { body: { nama: "Setra Ramos" } });
+tambah("get", "/rice-qualities", "Master", "Daftar kualitas");
+tambah("post", "/rice-qualities", "Master", "Tambah kualitas", { body: { nama: "Super" } });
+
+
