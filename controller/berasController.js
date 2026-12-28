@@ -111,4 +111,17 @@ async function deleteBeras(req, res) {                             // REQ-INV-08
   }
 }
 
+async function uploadFoto(req, res) {                              // REQ-INV-10
+  try {
+    if (!req.file) return fail(res, 400, "File foto wajib diunggah.");
+    const b = await RiceItem.findByPk(req.params.id);
+    if (!b) return fail(res, 404, "Beras tidak ditemukan.");
+    await b.update({
+      foto: req.file.buffer, foto_tipe: req.file.mimetype, foto_path: `/api/rice/${b.id}/photo`
+    });
+    return ok(res, { foto_path: b.foto_path }, "Foto disimpan.");
+  } catch (err) {
+    return handleError(res, err);
+  }
+}
 
