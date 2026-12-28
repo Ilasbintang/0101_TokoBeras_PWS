@@ -39,7 +39,18 @@ async function login(req, res) {                                   // REQ-AUT-02
       const sisa = Math.ceil((user.terkunci_sampai - Date.now()) / 1000);
       return fail(res, 429, `Terkunci, coba lagi dalam ${sisa} detik.`);
     }
- 
+    if (!(await bcrypt.compare(String(pin), user.pin_hash))) {
+      const gagal = user.gagal_login + 1;
+      const kunci = gagal >= 5;
+      await user.update({
+        gagal_login: kunci ? 0 : gagal,
+        terkunci_sampai: kunci ? new Date(Date.now() + 30000) : null
+      });
+      return fail(res, 401, kunci ? "PIN salah. Terkunci 30 detik." : `PIN salah. Sisa percobaan: ${5 - gagal}`);
+    }
+    if (!user.is_active) return fail(res, 403, "Akun dinonaktifkan.");
+    await user.update({ gagal_login: 0, terkunci_sampai: null });
+
    
 
 
