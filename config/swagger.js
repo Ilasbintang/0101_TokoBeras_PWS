@@ -26,3 +26,8 @@ function tambah(metode, path, tag, summary, o = {}) {
 const login = { nama: "Pemilik", pin: "123456" };
 const token = { refreshToken: "tempel_refresh_token" };
 
+tambah("post", "/auth/setup", "Auth", "Setup toko pertama kali", { publik: true, body: { nama_toko: "Toko Beras Mitra", ...login } });
+tambah("post", "/auth/login", "Auth", "Login", { publik: true, body: login });
+tambah("post", "/auth/refresh", "Auth", "Perbarui access token", { publik: true, body: token });
+tambah("post", "/auth/logout", "Auth", "Logout", { publik: true, body: token });
+
