@@ -73,3 +73,13 @@ const spec = {
   paths
 };
 
+const CDN = "https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.17.14";
+const halaman = `<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><title>Toko Beras API</title>
+<link rel="stylesheet" href="${CDN}/swagger-ui.css"></head>
+<body><div id="swagger"></div>
+<script src="${CDN}/swagger-ui-bundle.js"></script>
+<script>SwaggerUIBundle({ url: "/api-docs.json", dom_id: "#swagger", persistAuthorization: true });</script>
+</body></html>`;
+
+module.exports = { spec, halaman };
