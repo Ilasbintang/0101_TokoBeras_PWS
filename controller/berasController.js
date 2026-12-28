@@ -125,3 +125,14 @@ async function uploadFoto(req, res) {                              // REQ-INV-10
   }
 }
 
+async function getFoto(req, res) {
+  try {
+    const b = await RiceItem.unscoped().findByPk(req.params.id);
+    if (!b || !b.foto) return fail(res, 404, "Foto tidak ditemukan.");
+    return res.type(b.foto_tipe).send(b.foto);
+  } catch (err) {
+    return handleError(res, err);
+  }
+}
+
+module.exports = { getAllBeras, getBerasById, createBeras, updateBeras, deleteBeras, uploadFoto, getFoto };
