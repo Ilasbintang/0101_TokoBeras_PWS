@@ -51,7 +51,21 @@ async function login(req, res) {                                   // REQ-AUT-02
     if (!user.is_active) return fail(res, 403, "Akun dinonaktifkan.");
     await user.update({ gagal_login: 0, terkunci_sampai: null });
 
-   
+    const refreshToken = jwt.sign(
+      { id: user.id, jti: crypto.randomUUID() },
+      process.env.JWT_REFRESH_SECRET,
+      { expiresIn: process.env.JWT_REFRESH_EXPIRE || "7d" }
+    );
+    await RefreshToken.create({
+      user_id: user.id,
+      token_hash: sha(refreshToken),
+      expires_at: new Date(jwt.decode(refreshToken).exp * 1000)
+    });
+    return ok(res, { accessToken: signAccess(user), refreshToken, user: profil(user) }, "Login berhasil.");
+  } catch (err) {
+    return handleError(res, err);
+  }
+}
 
 
 
