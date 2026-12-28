@@ -29,6 +29,16 @@ async function setup(req, res) {                                   // REQ-AUT-01
   }
 }
 
+async function login(req, res) {                                   // REQ-AUT-02, REQ-AUT-03
+  try {
+    const { nama, pin } = req.body;
+    if (!nama || !pin) return fail(res, 400, "Nama dan PIN wajib diisi.");
+    const user = await User.findOne({ where: { nama: String(nama) } });
+    if (!user) return fail(res, 401, "Nama atau PIN salah.");
+    if (user.terkunci_sampai && user.terkunci_sampai > new Date()) {
+      const sisa = Math.ceil((user.terkunci_sampai - Date.now()) / 1000);
+      return fail(res, 429, `Terkunci, coba lagi dalam ${sisa} detik.`);
+    }
  
    
 
