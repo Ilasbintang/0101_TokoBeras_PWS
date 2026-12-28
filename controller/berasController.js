@@ -94,6 +94,21 @@ async function updateBeras(req, res) {
   }
 }
 
-
+async function deleteBeras(req, res) {                             // REQ-INV-08
+  try {
+    const b = await RiceItem.findByPk(req.params.id);
+    if (!b) return fail(res, 404, "Beras tidak ditemukan.");
+    const riwayat = (await TransactionItem.count({ where: { rice_id: b.id } })) +
+      (await StockMovement.count({ where: { rice_id: b.id } }));
+    if (riwayat > 0) {
+      await b.update({ is_active: false });
+      return ok(res, null, "Beras diarsipkan karena sudah punya riwayat.");
+    }
+    await b.destroy();
+    return ok(res, null, "Beras dihapus.");
+  } catch (err) {
+    return handleError(res, err);
+  }
+}
 
 
