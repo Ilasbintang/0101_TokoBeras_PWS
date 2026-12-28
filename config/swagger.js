@@ -23,3 +23,6 @@ function tambah(metode, path, tag, summary, o = {}) {
   (paths[path] ||= {})[metode] = op;
 }
 
+const login = { nama: "Pemilik", pin: "123456" };
+const token = { refreshToken: "tempel_refresh_token" };
+
