@@ -56,3 +56,8 @@ tambah("post", "/stock/adjustment", "Stok", "Penyesuaian stok", { body: { rice_i
 tambah("get", "/stock/movements", "Stok", "Riwayat mutasi", { query: ["dari", "sampai", "rice_id", "jenis"] });
 tambah("get", "/stock/low", "Stok", "Stok menipis");
 
+tambah("post", "/transactions", "Transaksi", "Simpan penjualan", { body: { items: [{ rice_id: 1, berat: 2.5 }], metode: "TUNAI", uang_diterima: 50000 } });
+tambah("get", "/transactions", "Transaksi", "Riwayat (default hari ini)", { query: ["dari", "sampai", "q"] });
+tambah("get", "/transactions/{id}", "Transaksi", "Detail transaksi");
+tambah("patch", "/transactions/{id}/cancel", "Transaksi", "Batalkan transaksi", { body: { alasan: "Salah input" } });
+
