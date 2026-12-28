@@ -12,7 +12,22 @@ const signAccess = (u) =>
   jwt.sign({ id: u.id }, process.env.JWT_SECRET, { expiresIn: process.env.JWT_EXPIRE || "15m" });
 const profil = (u) => ({ id: u.id, nama: u.nama, role: u.role });
 
-
+async function setup(req, res) {                                   // REQ-AUT-01
+  try {
+    const { nama_toko, alamat, telepon, nama, pin } = req.body;
+    if (!nama_toko || !nama) return fail(res, 400, "Nama toko dan nama pemilik wajib diisi.");
+    if (!PIN_RE.test(pin || "")) return fail(res, 400, "PIN harus 6 digit angka.");
+    if (await User.count()) return fail(res, 409, "Toko sudah disiapkan.");
+    await db.sequelize.transaction(async (t) => {
+      await StoreProfile.create({ nama_toko, alamat, telepon }, { transaction: t });
+      await User.create(
+        { nama, pin_hash: await bcrypt.hash(pin, 10), role: "PEMILIK" }, { transaction: t });
+    });
+    return ok(res, null, "Toko berhasil disiapkan.", 201);
+  } catch (err) {
+    return handleError(res, err);
+  }
+}
 
  
    
