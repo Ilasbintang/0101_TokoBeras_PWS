@@ -31,3 +31,10 @@ tambah("post", "/auth/login", "Auth", "Login", { publik: true, body: login });
 tambah("post", "/auth/refresh", "Auth", "Perbarui access token", { publik: true, body: token });
 tambah("post", "/auth/logout", "Auth", "Logout", { publik: true, body: token });
 
+tambah("get", "/store", "Toko", "Lihat profil toko");
+tambah("put", "/store", "Toko", "Ubah profil toko", { body: { nama_toko: "Toko Beras Mitra", alamat: "Jl. Mawar 1", telepon: "08123456789" } });
+tambah("put", "/profile/pin", "Toko", "Ubah PIN sendiri", { body: { pin_lama: "123456", pin_baru: "654321" } });
+tambah("get", "/users", "Pengguna", "Daftar pengguna");
+tambah("post", "/users", "Pengguna", "Tambah kasir", { body: { nama: "Budi", pin: "111111" } });
+tambah("put", "/users/{id}", "Pengguna", "Aktif/nonaktif atau reset PIN kasir", { body: { is_active: false } });
+
