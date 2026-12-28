@@ -64,5 +64,12 @@ tambah("patch", "/transactions/{id}/cancel", "Transaksi", "Batalkan transaksi", 
 tambah("get", "/reports/transactions", "Laporan", "Laporan penjualan", { query: ["dari", "sampai", "format"] });
 tambah("get", "/reports/stock", "Laporan", "Laporan stok", { query: ["tanggal", "format"] });
 
-
+const spec = {
+  openapi: "3.0.3",
+  info: { title: "Toko Beras API", version: "1.0.0" },
+  servers: [{ url: "/api" }],
+  components: { securitySchemes: { bearerAuth: { type: "http", scheme: "bearer", bearerFormat: "JWT" } } },
+  security: [{ bearerAuth: [] }],
+  paths
+};
 
