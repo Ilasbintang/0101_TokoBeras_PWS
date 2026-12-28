@@ -11,6 +11,21 @@ app.use((req, res, next) => { req.body ||= {}; next(); });   // Express 5: body 
 app.get("/", (req, res) => res.redirect("/api-docs"));
 app.get("/api-docs", (req, res) => res.send(swagger.halaman));
 app.get("/api-docs.json", (req, res) => res.json(swagger.spec));
+
+// Di Vercel file ini hanya di-import (app.listen tidak jalan), jadi tabel
+// disiapkan saat permintaan pertama ke /api.
+let siap;
+app.use("/api", async (req, res, next) => {
+  try {
+    siap ||= require("./models").siapkan();
+    await siap;
+    next();
+  } catch (err) {
+    siap = undefined;                       // coba lagi pada permintaan berikutnya
+    console.error("Gagal menyiapkan database:", err);
+    res.status(500).json({ success: false, message: "Database belum bisa diakses, cek log server" });
+  }
+});
 app.use("/api", require("./routes/api"));
 
 // Penanganan galat (termasuk galat unggah file)
