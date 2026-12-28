@@ -6,5 +6,20 @@ const CONTOH_BERAS = {
 };
 
 // tambah(metode, path, grup, ringkasan, { body, query, publik, foto })
-
+function tambah(metode, path, tag, summary, o = {}) {
+  const parameters = [
+    ...[...path.matchAll(/{(\w+)}/g)].map((m) => ({ name: m[1], in: "path", required: true, schema: { type: "integer" } })),
+    ...(o.query || []).map((name) => ({ name, in: "query", schema: { type: "string" } }))
+  ];
+  const op = { tags: [tag], summary, parameters, responses: { 200: { description: "Lihat field success, message, data" } } };
+  if (o.publik) op.security = [];
+  if (o.body) {
+    op.requestBody = { content: { "application/json": { schema: { type: "object" }, example: o.body } } };
+  }
+  if (o.foto) {
+    op.requestBody = { content: { "multipart/form-data": { schema: {
+      type: "object", properties: { foto: { type: "string", format: "binary" } } } } } };
+  }
+  (paths[path] ||= {})[metode] = op;
+}
 
