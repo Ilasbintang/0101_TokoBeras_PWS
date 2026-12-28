@@ -67,6 +67,24 @@ async function login(req, res) {                                   // REQ-AUT-02
   }
 }
 
-
+async function refresh(req, res) {
+  try {
+    const { refreshToken } = req.body;
+    if (!refreshToken) return fail(res, 400, "Refresh token wajib diisi.");
+    try {
+      jwt.verify(refreshToken, process.env.JWT_REFRESH_SECRET);
+    } catch {
+      return fail(res, 401, "Refresh token tidak valid.");
+    }
+    const row = await RefreshToken.findOne({
+      where: { token_hash: sha(refreshToken), revoked: false, expires_at: { [Op.gt]: new Date() } },
+      include: [{ model: User, as: "user" }]
+    });
+    if (!row || !row.user.is_active) return fail(res, 401, "Sesi berakhir, silakan login ulang.");
+    return ok(res, { accessToken: signAccess(row.user) }, "Token diperbarui.");
+  } catch (err) {
+    return handleError(res, err);
+  }
+}
 
 
