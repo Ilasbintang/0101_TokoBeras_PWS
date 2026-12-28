@@ -87,4 +87,16 @@ async function refresh(req, res) {
   }
 }
 
+async function logout(req, res) {
+  try {
+    const { refreshToken } = req.body;
+    if (refreshToken) {
+      await RefreshToken.update({ revoked: true }, { where: { token_hash: sha(String(refreshToken)) } });
+    }
+    return ok(res, null, "Logout berhasil.");
+  } catch (err) {
+    return handleError(res, err);
+  }
+}
 
+module.exports = { setup, login, refresh, logout };
