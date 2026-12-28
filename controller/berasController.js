@@ -71,68 +71,7 @@ async function createBeras(req, res) {
 }
 
 // Stok TIDAK diubah di sini, hanya lewat /stock
-async function updateBeras(req, res) {
-  try {
-    const data = validasi(req.body);
-    await db.sequelize.transaction(async (t) => {
-      const b = await kunciBeras(req.params.id, t);
-      const lama = b.harga_jual;
-      if (data.harga_jual !== lama) {
-        if (Math.abs(data.harga_jual - lama) > lama / 2 && req.body.konfirmasi_harga !== true) {
-          throw galat(409, "Harga berubah lebih dari 50%. Kirim konfirmasi_harga: true.");   // SAF-04
-        }
-        await audit(req.user.id, `UBAH_HARGA_JUAL #${b.id}`, lama, data.harga_jual, t);      // SEC-04
-      }
-      if (data.harga_beli !== b.harga_beli) {
-        await audit(req.user.id, `UBAH_HARGA_BELI #${b.id}`, b.harga_beli, data.harga_beli, t);
-      }
-      await b.update(data, { transaction: t });
-    });
-    return ok(res, null, "Beras diperbarui.");
-  } catch (err) {
-    return handleError(res, err);
-  }
-}
 
-async function deleteBeras(req, res) {                             // REQ-INV-08
-  try {
-    const b = await RiceItem.findByPk(req.params.id);
-    if (!b) return fail(res, 404, "Beras tidak ditemukan.");
-    const riwayat = (await TransactionItem.count({ where: { rice_id: b.id } })) +
-      (await StockMovement.count({ where: { rice_id: b.id } }));
-    if (riwayat > 0) {
-      await b.update({ is_active: false });
-      return ok(res, null, "Beras diarsipkan karena sudah punya riwayat.");
-    }
-    await b.destroy();
-    return ok(res, null, "Beras dihapus.");
-  } catch (err) {
-    return handleError(res, err);
-  }
-}
 
-async function uploadFoto(req, res) {                              // REQ-INV-10
-  try {
-    if (!req.file) return fail(res, 400, "File foto wajib diunggah.");
-    const b = await RiceItem.findByPk(req.params.id);
-    if (!b) return fail(res, 404, "Beras tidak ditemukan.");
-    await b.update({
-      foto: req.file.buffer, foto_tipe: req.file.mimetype, foto_path: `/api/rice/${b.id}/photo`
-    });
-    return ok(res, { foto_path: b.foto_path }, "Foto disimpan.");
-  } catch (err) {
-    return handleError(res, err);
-  }
-}
 
-async function getFoto(req, res) {
-  try {
-    const b = await RiceItem.unscoped().findByPk(req.params.id);
-    if (!b || !b.foto) return fail(res, 404, "Foto tidak ditemukan.");
-    return res.type(b.foto_tipe).send(b.foto);
-  } catch (err) {
-    return handleError(res, err);
-  }
-}
 
-module.exports = { getAllBeras, getBerasById, createBeras, updateBeras, deleteBeras, uploadFoto, getFoto };
